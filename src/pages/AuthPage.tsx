@@ -1,7 +1,12 @@
 import { useState } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
 
 export default function AuthPage() {
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  const from = location.state?.from?.pathname || '/'
   const { signIn, signUp } = useAuth()
 
   const [isSignUp, setIsSignUp] = useState(false)
@@ -27,11 +32,13 @@ export default function AuthPage() {
       return
     }
 
-    setMessage(
-      isSignUp
-        ? 'Account created! Check your email if confirmation is required.'
-        : 'Signed in successfully!'
-    )
+    if (isSignUp) {
+      setMessage(
+        'Account created! Check your email if confirmation is required.'
+      )
+    } else {
+      navigate(from, { replace: true })
+    }
   }
 
   return (
