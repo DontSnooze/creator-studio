@@ -1,5 +1,7 @@
 import { AuthProvider } from './features/auth/AuthContext'
 import { BrowserRouter, Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-dom'
+import { supabase } from './services/supabase'
+import { useEffect, useState } from 'react'
 import Dashboard from './pages/Dashboard'
 import StudioPage from './pages/StudioPage'
 import AuthPage from './pages/AuthPage'
@@ -49,6 +51,31 @@ const pages = [
 
 function AppLayout() {
   const { user, signOut } = useAuth()
+  const [tokenBalance, setTokenBalance] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (!user) {
+      setTokenBalance(null)
+      return
+    }
+
+    async function loadWallet() {
+      const { data, error } = await supabase
+        .from('wallets')
+        .select('balance')
+        .eq('user_id', user!.id)
+        .single()
+
+      if (error) {
+        console.error('Could not load wallet:', error)
+        return
+      }
+
+      setTokenBalance(data.balance)
+    }
+
+    loadWallet()
+  }, [user])
 
   async function handleSignOut() {
     const { error } = await signOut()
@@ -60,7 +87,7 @@ function AppLayout() {
 
     navigate('/login', { replace: true })
   }
-  
+
   const navigate = useNavigate()
   const location = useLocation()
 
