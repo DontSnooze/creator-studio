@@ -2,6 +2,8 @@ import { AuthProvider } from './features/auth/AuthContext'
 import { BrowserRouter, Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-dom'
 import Dashboard from './pages/Dashboard'
 import StudioPage from './pages/StudioPage'
+import AuthPage from './pages/AuthPage'
+import ProtectedRoute from './features/auth/ProtectedRoute'
 import './App.css'
 
 const navigation = [
