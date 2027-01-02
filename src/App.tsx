@@ -4,6 +4,7 @@ import Dashboard from './pages/Dashboard'
 import StudioPage from './pages/StudioPage'
 import AuthPage from './pages/AuthPage'
 import ProtectedRoute from './features/auth/ProtectedRoute'
+import { useAuth } from './features/auth/AuthContext'
 import './App.css'
 
 const navigation = [
@@ -47,6 +48,19 @@ const pages = [
 ]
 
 function AppLayout() {
+  const { user, signOut } = useAuth()
+
+  async function handleSignOut() {
+    const { error } = await signOut()
+
+    if (error) {
+      console.error('Sign out failed:', error)
+      return
+    }
+
+    navigate('/login', { replace: true })
+  }
+  
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -99,10 +113,19 @@ function AppLayout() {
           <div className="profile">
             <div className="avatar">DS</div>
             <div className="profile-info">
-              <strong>Creator account</strong>
+              <strong>
+                {user?.user_metadata?.display_name || user?.email || 'Creator account'}
+              </strong>
               <span>Free plan</span>
             </div>
-            <span className="profile-menu">•••</span>
+            <button
+              className="profile-menu"
+              onClick={handleSignOut}
+              title="Sign out"
+              aria-label="Sign out"
+            >
+              ↪
+            </button>
           </div>
         </div>
       </aside>
