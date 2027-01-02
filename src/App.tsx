@@ -152,7 +152,13 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <AppLayout />
+        <Routes>
+          <Route path="/login" element={<AuthPage />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/*" element={<AppLayout />} />
+          </Route>
+        </Routes>
       </BrowserRouter>
     </AuthProvider>
   )
